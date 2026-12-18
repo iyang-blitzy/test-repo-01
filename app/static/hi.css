@@ -243,8 +243,9 @@ body {
 /* toggle.html — the native checkbox is the switch. Its box is the --hi-target hit
    area and the drawn pill is painted by ::before inside that box, so the control
    meets the touch-target size without enlarging the switch itself. appearance: none
-   keeps the input focusable while the pill and knob are drawn here, so the
-   decorative aria-hidden track span stays unpainted. */
+   keeps the input focusable while the pill and knob are drawn here; the fragment
+   therefore emits no separate track element, only this input, its label and the
+   helper text. */
 .demo-switch__input {
   appearance: none;
   position: relative;
@@ -289,10 +290,6 @@ body {
 
 .demo-switch__input:checked::after {
   transform: translateX(calc(var(--hi-switch-inline) - var(--hi-switch-knob) - 2 * (1px + var(--hi-switch-inset))));
-}
-
-.demo-switch__track {
-  display: none;
 }
 
 .demo-switch__label {
