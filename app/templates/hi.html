@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hi, World</title>
+  <link rel="stylesheet" href="/static/hi.css" />
+</head>
+<body>
+  <main class="stage">
+    <h1 class="hero">Hi, World</h1>
+    <p class="tagline">A colorful component sandbox — press a button to draw one UI component at random and inspect it right here.</p>
+    <section class="controls" aria-label="Component controls">
+      {% for key in families %}
+      <form method="get" action="/hi">
+        <input type="hidden" name="family" value="{{ key }}" />
+        <button type="submit" class="chip chip--{{ key }}">Render a random {{ key }}</button>
+      </form>
+      {% endfor %}
+      <form method="get" action="/hi">
+        <input type="hidden" name="family" value="any" />
+        <button type="submit" class="chip chip--any">Surprise me</button>
+      </form>
+    </section>
+    <section class="result">
+      <h2 class="result__title">Result</h2>
+      {% if component %}{# Needs a FAMILY_LABELS entry for component.family; Component.__post_init__ rejects a family without one. #}
+      <p class="result__meta">Rendered {{ component.label }} · {{ component.name }} ({{ families[component.family] }})</p>
+      <a class="reset" href="/hi">Clear</a>
+      <div class="result__body" data-component="{{ component.name }}">{% include component.fragment %}</div>
+      {% else %}
+      <p class="result__empty">No component rendered yet — press a button to draw one of the {{ catalogue|length }} components in the catalogue.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

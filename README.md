@@ -1,6 +1,6 @@
 # Quote App
 
-FastAPI app — landing page shows Viktor Frankl quote.
+FastAPI app — landing page shows Viktor Frankl quote; `/hi` is a colorful component sandbox.
 
 ## Run
 
@@ -14,9 +14,13 @@ uvicorn app.main:app --reload
 
 ```
 app/
-  main.py          # FastAPI app, mounts /static, serves /
+  main.py          # FastAPI app, mounts /static, serves / and /hi
+  components.py    # catalogue of the components /hi renders
   templates/index.html
+  templates/hi.html
+  templates/components/ # the nine fragments /hi renders
   static/style.css
+  static/hi.css
 pyproject.toml
 requirements.txt
 ```

@@ -1,0 +1,598 @@
+/* Stylesheet for the /hi component sandbox page.
+   Served by the single StaticFiles mount at /static; hi.html links /static/hi.css.
+   Colour is tokenised throughout, and so is every space that recurs: the --hi-space-*
+   rhythm, the --hi-target hit area, the --hi-accent and --hi-rail border widths, and
+   the drawn switch's own --hi-switch-* geometry. Radii come from --hi-radius and
+   --hi-radius-sm except the three fully round 100% circles. Nothing here shares a
+   token with the unprefixed ones in style.css, and the file never imports it.
+   The literals that remain are those no token covers or a custom property cannot
+   reach, plus the arithmetic constants inside the token-based calc()s: the type
+   scale (12-32px and clamp(40px, 9vw, 72px)), the unitless font weights 600 and 700,
+   880px and 60ch as maximum inline sizes, the 160ms transition durations and the
+   ease-out keyword they share, the -0.02em and 0.16em tracking, the 105deg and 90deg
+   gradient angles, 100vh, the 68% progress fill, the three minmax(0, 1fr) track lists,
+   the 640px media query, the two glow geometries below, the ring's 3px outline with
+   its 2px offset (fixed by the design), and the structural 0, 100%, 1 and 1px values
+   and unitless line-heights. */
+
+:root {
+  --hi-bg: #0b0d17;
+  --hi-surface: #151b30;
+  --hi-surface-2: #1f2742;
+  --hi-text: #f4f6ff;
+  --hi-muted: #b8c2e0;
+  --hi-violet: #8b6cff;
+  --hi-magenta: #ff5cd0;
+  --hi-cyan: #35e0f0;
+  --hi-amber: #ffc247;
+  --hi-ok: #3ddc97;
+  --hi-danger: #ff7a90;
+  --hi-ink: #0b0d17;
+  --hi-focus: #35e0f0;
+  --hi-border: #8892b8;
+  --hi-line: #2b3556;
+  --hi-radius: 16px;
+  --hi-radius-sm: 10px;
+  --hi-space-1: 4px;
+  --hi-space-2: 8px;
+  --hi-space-3: 12px;
+  --hi-space-4: 16px;
+  --hi-space-5: 24px;
+  --hi-space-6: 40px;
+  --hi-target: 44px;
+  --hi-accent: 2px;
+  --hi-rail: 3px;
+  --hi-switch-inline: 52px;
+  --hi-switch-pill: 30px;
+  --hi-switch-knob: 22px;
+  --hi-switch-inset: 3px;
+  --hi-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --hi-shadow-panel: 0 24px 64px rgba(0, 0, 0, 0.42);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* The colour field: two soft glows whose centres sit off-canvas, so the saturated
+   core never lands under the heading or tagline and text keeps its contrast. The
+   magenta glow's radii cap against the viewport, because a fixed 620px wash covers
+   more of the column the narrower it gets: the horizontal radius follows the column
+   below 564px and the vertical one below 1150px, so the wash tightens as the layout
+   narrows instead of drifting further behind the heading. */
+body {
+  min-height: 100vh;
+  background: radial-gradient(min(620px, 110vw) min(460px, 40vw) at 4% -14%, var(--hi-magenta), transparent 68%),
+              radial-gradient(720px 520px at 98% 112%, var(--hi-cyan), transparent 70%),
+              var(--hi-bg);
+  color: var(--hi-text);
+  font-family: system-ui, -apple-system, Segoe UI, Inter, sans-serif;
+  line-height: 1.5;
+  padding: var(--hi-space-5);
+}
+
+/* The column fills the viewport box the body's padding leaves, so the result panel
+   below can absorb the remainder and sit in the lower half of the screen. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hi-space-5);
+  inline-size: 100%;
+  max-inline-size: 880px;
+  min-block-size: calc(100vh - 2 * var(--hi-space-5));
+  margin-inline: auto;
+  padding-block: var(--hi-space-6);
+}
+
+/* fit-content keeps the box as wide as the glyph run, so the gradient below has the
+   text's own width to span — violet at the H, cyan at the d — instead of ramping
+   across empty space and never reaching its last stop. */
+.hero {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  color: var(--hi-text);
+  font-size: clamp(40px, 9vw, 72px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* Gradient text is strictly an enhancement: outside this block .hero keeps the
+   --hi-text colour above, so the heading can never end up invisible. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero {
+    background-image: linear-gradient(105deg, var(--hi-violet), var(--hi-magenta), var(--hi-cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.tagline {
+  max-inline-size: 60ch;
+  color: var(--hi-muted);
+  font-size: 17px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hi-space-3);
+}
+
+.controls form {
+  display: flex;
+}
+
+.chip {
+  color: var(--hi-ink);
+  font: inherit;
+  font-weight: 600;
+  padding: var(--hi-space-3) var(--hi-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--hi-radius-sm);
+  cursor: pointer;
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.chip--control {
+  background-color: var(--hi-violet);
+}
+
+.chip--display {
+  background-color: var(--hi-magenta);
+}
+
+.chip--layout {
+  background-color: var(--hi-cyan);
+}
+
+.chip--any {
+  background-color: var(--hi-amber);
+}
+
+/* The panel grows into whatever the column leaves, so it occupies the lower half of
+   the screen instead of ending at its own content height. flex-basis 0 is safe: the
+   automatic minimum size of a column flex item keeps it at least as tall as its
+   content, and the page scrolls rather than clipping when that content is taller. */
+.result {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--hi-space-3);
+  background: var(--hi-surface);
+  border: 1px solid var(--hi-line);
+  border-radius: var(--hi-radius);
+  box-shadow: var(--hi-shadow-panel);
+  padding: var(--hi-space-5);
+}
+
+.result__title {
+  color: var(--hi-text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.result__meta {
+  color: var(--hi-muted);
+  font-size: 14px;
+}
+
+/* Spacing between the items an included fragment emits. Each fragment owns the
+   rhythm inside its own group instead of a blanket sibling rule, because the
+   toggle fragment's input and label are inline siblings that must stay on one row. */
+.result__body {
+  align-self: stretch;
+  overflow-wrap: break-word;
+}
+
+.result__empty {
+  color: var(--hi-muted);
+}
+
+.reset {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--hi-target);
+  min-block-size: var(--hi-target);
+  color: var(--hi-cyan);
+  font-size: 14px;
+  text-decoration: underline;
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   Demo components — one group per fragment, in catalogue order. Every class
+   emitted by app/templates/components/*.html is styled here, and nothing else.
+   Each fragment owns its rules outright, so no component shares a rule with
+   another: the grid's tiles and the split's panes (and their titles and body
+   lines) repeat the same declarations on purpose, because these are separate
+   components and a change to one must never restyle the other.
+   -------------------------------------------------------------------------- */
+
+/* button.html */
+.demo-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hi-space-3);
+}
+
+.demo-btn {
+  font: inherit;
+  cursor: pointer;
+  min-block-size: var(--hi-target);
+  padding: var(--hi-space-2) var(--hi-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--hi-radius-sm);
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.demo-btn--primary {
+  background-color: var(--hi-violet);
+  border-color: var(--hi-violet);
+  color: var(--hi-ink);
+}
+
+.demo-btn--ghost {
+  background-color: var(--hi-surface-2);
+  border-color: var(--hi-border);
+  color: var(--hi-text);
+}
+
+/* toggle.html — the native checkbox is the switch. Its box is the --hi-target hit
+   area and the drawn pill is painted by ::before inside that box, so the control
+   meets the touch-target size without enlarging the switch itself. appearance: none
+   keeps the input focusable while the pill and knob are drawn here; the fragment
+   therefore emits no separate track element, only this input, its label and the
+   helper text. */
+.demo-switch__input {
+  appearance: none;
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: var(--hi-switch-inline);
+  block-size: var(--hi-target);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.demo-switch__input::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc((var(--hi-target) - var(--hi-switch-pill)) / 2);
+  block-size: var(--hi-switch-pill);
+  border: 1px solid var(--hi-border);
+  border-radius: var(--hi-radius-sm);
+  background-color: var(--hi-surface-2);
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.demo-switch__input::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc((var(--hi-target) - var(--hi-switch-knob)) / 2);
+  inset-inline-start: calc(1px + var(--hi-switch-inset));
+  inline-size: var(--hi-switch-knob);
+  block-size: var(--hi-switch-knob);
+  border-radius: 100%;
+  background-color: var(--hi-text);
+  transition: transform 160ms ease-out;
+}
+
+.demo-switch__input:checked::before {
+  background-color: var(--hi-violet);
+  border-color: var(--hi-violet);
+}
+
+.demo-switch__input:checked::after {
+  transform: translateX(calc(var(--hi-switch-inline) - var(--hi-switch-knob) - 2 * (1px + var(--hi-switch-inset))));
+}
+
+.demo-switch__label {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: var(--hi-space-2);
+  color: var(--hi-text);
+  cursor: pointer;
+}
+
+/* Shared helper text, emitted by both the toggle and the field fragment. */
+.demo-help {
+  display: block;
+  color: var(--hi-muted);
+  font-size: 13px;
+  margin-block-start: var(--hi-space-2);
+}
+
+/* field.html */
+.demo-field {
+  display: block;
+}
+
+.demo-field__label {
+  display: block;
+  color: var(--hi-text);
+  font-size: 14px;
+  font-weight: 600;
+  margin-block-end: var(--hi-space-2);
+}
+
+.demo-field__input {
+  inline-size: 100%;
+  font: inherit;
+  min-block-size: var(--hi-target);
+  color: var(--hi-text);
+  background-color: var(--hi-surface-2);
+  border: 1px solid var(--hi-border);
+  border-block-start: var(--hi-accent) solid var(--hi-violet);
+  border-radius: var(--hi-radius-sm);
+  padding: var(--hi-space-2) var(--hi-space-3);
+}
+
+.demo-field__input::placeholder {
+  color: var(--hi-muted);
+}
+
+/* card.html */
+.demo-card {
+  background-color: var(--hi-surface-2);
+  border: 1px solid var(--hi-line);
+  border-radius: var(--hi-radius-sm);
+  padding: var(--hi-space-4);
+}
+
+.demo-card > * + * {
+  margin-block-start: var(--hi-space-2);
+}
+
+.demo-card__eyebrow {
+  color: var(--hi-magenta);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.demo-card__figure {
+  color: var(--hi-text);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.demo-card__caption {
+  color: var(--hi-muted);
+  font-size: 14px;
+}
+
+/* alert.html — a status banner reports status, not family, so its tone is the
+   semantic --hi-ok / --hi-danger pair and the status is also written in words.
+   The dot inherits the banner tone through currentColor; the text keeps
+   --hi-text above it. */
+.demo-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--hi-space-2);
+  background-color: var(--hi-surface-2);
+  border: 1px solid var(--hi-line);
+  border-inline-start: var(--hi-rail) solid var(--hi-line);
+  border-radius: var(--hi-radius-sm);
+  padding: var(--hi-space-3) var(--hi-space-4);
+}
+
+.demo-alert--ok {
+  border-inline-start-color: var(--hi-ok);
+  color: var(--hi-ok);
+}
+
+.demo-alert--warn {
+  border-inline-start-color: var(--hi-danger);
+  color: var(--hi-danger);
+}
+
+.demo-alert__dot {
+  flex: none;
+  inline-size: var(--hi-space-2);
+  block-size: var(--hi-space-2);
+  border-radius: 100%;
+  background-color: currentColor;
+}
+
+.demo-alert__text {
+  color: var(--hi-text);
+}
+
+.demo-alert + .demo-alert {
+  margin-block-start: var(--hi-space-3);
+}
+
+/* progress.html — the fragment announces its value with aria-valuenow, so the
+   fill proportion below is that same number (68) and must move with it. */
+.demo-progress {
+  display: block;
+}
+
+.demo-progress__track {
+  background-color: var(--hi-surface-2);
+  border: 1px solid var(--hi-border);
+  border-radius: var(--hi-radius-sm);
+  overflow: hidden;
+}
+
+.demo-progress__fill {
+  inline-size: 68%;
+  block-size: var(--hi-space-3);
+  background-image: linear-gradient(90deg, var(--hi-cyan), var(--hi-violet));
+}
+
+.demo-progress__meta {
+  color: var(--hi-muted);
+  font-size: 13px;
+  margin-block-start: var(--hi-space-2);
+}
+
+/* grid.html — the layout family's cyan sits on the tile's top border, never on
+   text, so every title keeps --hi-text and every body line keeps --hi-muted. */
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--hi-space-3);
+}
+
+.demo-grid__tile {
+  background-color: var(--hi-surface-2);
+  border: 1px solid var(--hi-line);
+  border-block-start: var(--hi-accent) solid var(--hi-cyan);
+  border-radius: var(--hi-radius-sm);
+  padding: var(--hi-space-4);
+}
+
+.demo-grid__title {
+  color: var(--hi-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.demo-grid__text {
+  color: var(--hi-muted);
+  font-size: 14px;
+  margin-block-start: var(--hi-space-2);
+}
+
+/* split.html */
+.demo-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--hi-space-3);
+}
+
+.demo-split__pane {
+  background-color: var(--hi-surface-2);
+  border: 1px solid var(--hi-line);
+  border-block-start: var(--hi-accent) solid var(--hi-cyan);
+  border-radius: var(--hi-radius-sm);
+  padding: var(--hi-space-4);
+}
+
+.demo-split__title {
+  color: var(--hi-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.demo-split__text {
+  color: var(--hi-muted);
+  font-size: 14px;
+  margin-block-start: var(--hi-space-2);
+}
+
+/* stack.html — rows are separated by a hairline on the following row only, so
+   the list never ends with a trailing divider. */
+.demo-stack {
+  list-style: none;
+}
+
+.demo-stack__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hi-space-3);
+  padding-block: var(--hi-space-2);
+}
+
+.demo-stack__row + .demo-stack__row {
+  border-block-start: 1px solid var(--hi-line);
+}
+
+.demo-stack__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hi-space-2);
+  color: var(--hi-text);
+}
+
+.demo-stack__label::before {
+  content: "";
+  flex: none;
+  inline-size: var(--hi-space-1);
+  block-size: var(--hi-space-1);
+  border-radius: 100%;
+  background-color: var(--hi-cyan);
+}
+
+.demo-stack__value {
+  color: var(--hi-muted);
+}
+
+/* Interaction states: hover lifts with a shadow and a 1px translate rather than a
+   colour change, so no state weakens the contrast the buttons were sized and
+   coloured for. */
+.chip:hover,
+.demo-btn:hover,
+.reset:hover {
+  box-shadow: var(--hi-shadow-hover);
+  transform: translateY(-1px);
+}
+
+.chip:active,
+.demo-btn:active,
+.reset:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+/* Only :focus-visible is styled, so keyboard focus is always visible while pointer
+   focus keeps the browser default. The outline is never removed anywhere. */
+.chip:focus-visible,
+.demo-btn:focus-visible,
+.reset:focus-visible,
+.demo-field__input:focus-visible,
+.demo-switch__input:focus-visible {
+  outline: 3px solid var(--hi-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .demo-btn,
+  .reset,
+  .demo-switch__input::before,
+  .demo-switch__input::after {
+    transition: none;
+  }
+
+  .chip:hover,
+  .demo-btn:hover,
+  .reset:hover,
+  .chip:active,
+  .demo-btn:active,
+  .reset:active {
+    transform: none;
+  }
+
+  .demo-switch__input:checked::after {
+    transform: none;
+    inset-inline-start: calc(var(--hi-switch-inline) - 1px - var(--hi-switch-inset) - var(--hi-switch-knob));
+  }
+}
+
+@media (max-width: 640px) {
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* The form wrapper is a flex container, so a chip would otherwise keep its
+     intrinsic text width instead of filling the stacked column. */
+  .chip {
+    inline-size: 100%;
+  }
+
+  .demo-grid,
+  .demo-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
