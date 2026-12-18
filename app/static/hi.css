@@ -5,14 +5,15 @@
    the drawn switch's own --hi-switch-* geometry. Radii come from --hi-radius and
    --hi-radius-sm except the three fully round 100% circles. Nothing here shares a
    token with the unprefixed ones in style.css, and the file never imports it.
-   The literals that remain are only the ones no token covers or a custom property
-   cannot reach, plus the arithmetic constants inside the token-based calc()s: the
-   type scale (12-32px and clamp(40px, 9vw, 72px)), 880px and 60ch as maximum inline
-   sizes, the 160ms transition durations, the -0.02em and 0.16em tracking, the 105deg
-   and 90deg gradient angles, 100vh, the 68% progress fill, the two 1fr track lists,
+   The literals that remain are those no token covers or a custom property cannot
+   reach, plus the arithmetic constants inside the token-based calc()s: the type
+   scale (12-32px and clamp(40px, 9vw, 72px)), the unitless font weights 600 and 700,
+   880px and 60ch as maximum inline sizes, the 160ms transition durations and the
+   ease-out keyword they share, the -0.02em and 0.16em tracking, the 105deg and 90deg
+   gradient angles, 100vh, the 68% progress fill, the three minmax(0, 1fr) track lists,
    the 640px media query, the two glow geometries below, the ring's 3px outline with
-   its 2px offset (fixed by the design), and the structural 0, 100% and 1px values and
-   unitless line-heights. */
+   its 2px offset (fixed by the design), and the structural 0, 100%, 1 and 1px values
+   and unitless line-heights. */
 
 :root {
   --hi-bg: #0b0d17;

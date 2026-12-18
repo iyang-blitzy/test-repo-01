@@ -24,7 +24,7 @@
     </section>
     <section class="result">
       <h2 class="result__title">Result</h2>
-      {% if component %}{# needs a FAMILY_LABELS entry for component.family; Component.__post_init__ rejects a family without one #}
+      {% if component %}{# Needs a FAMILY_LABELS entry for component.family; Component.__post_init__ rejects a family without one. #}
       <p class="result__meta">Rendered {{ component.label }} · {{ component.name }} ({{ families[component.family] }})</p>
       <a class="reset" href="/hi">Clear</a>
       <div class="result__body" data-component="{{ component.name }}">{% include component.fragment %}</div>
