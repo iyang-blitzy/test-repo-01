@@ -13,6 +13,13 @@ class Component:
     label: str  # human label shown on the page
     fragment: str  # template path relative to the templates root
 
+    def __post_init__(self) -> None:
+        """Reject a family that has no ``FAMILY_LABELS`` entry to caption it with."""
+        if self.family not in FAMILY_LABELS:
+            raise ValueError(
+                f"Family {self.family!r} has no FAMILY_LABELS entry; add one in app/components.py"
+            )
+
 
 FAMILY_LABELS = {"control": "Control", "display": "Display", "layout": "Layout"}
 

@@ -36,6 +36,7 @@ async def hi_page(request: Request, family: str | None = None, pick: str | None 
     return templates.TemplateResponse(
         request,
         "hi.html",
+        # hi.html reads exactly component, catalogue and families; a dropped key degrades, not raises.
         {"component": component, "catalogue": CATALOGUE, "families": FAMILY_LABELS},
     )
 
