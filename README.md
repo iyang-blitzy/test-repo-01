@@ -18,7 +18,7 @@ app/
   components.py    # catalogue of the components /hi renders
   templates/index.html
   templates/hi.html
-  templates/components/   # the nine fragments /hi renders
+  templates/components/ # the nine fragments /hi renders
   static/style.css
   static/hi.css
 pyproject.toml
