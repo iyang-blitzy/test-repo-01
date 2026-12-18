@@ -1,8 +1,18 @@
 /* Stylesheet for the /hi component sandbox page.
    Served by the single StaticFiles mount at /static; hi.html links /static/hi.css.
-   Every colour, space and radius resolves to a --hi-* token, so this file shares no
-   token with the unprefixed ones in style.css and never imports that stylesheet.
-   The only literal lengths are font sizes and the drawn switch's own geometry. */
+   Colour is tokenised throughout, and so is every space that recurs: the --hi-space-*
+   rhythm, the --hi-target hit area, the --hi-accent and --hi-rail border widths, and
+   the drawn switch's own --hi-switch-* geometry. Radii come from --hi-radius and
+   --hi-radius-sm except the three fully round 100% circles. Nothing here shares a
+   token with the unprefixed ones in style.css, and the file never imports it.
+   The literals that remain are only the ones no token covers or a custom property
+   cannot reach, plus the arithmetic constants inside the token-based calc()s: the
+   type scale (12-32px and clamp(40px, 9vw, 72px)), 880px and 60ch as maximum inline
+   sizes, the 160ms transition durations, the -0.02em and 0.16em tracking, the 105deg
+   and 90deg gradient angles, 100vh, the 68% progress fill, the two 1fr track lists,
+   the 640px media query, the two glow geometries below, the ring's 3px outline with
+   its 2px offset (fixed by the design), and the structural 0, 100% and 1px values and
+   unitless line-heights. */
 
 :root {
   --hi-bg: #0b0d17;
@@ -28,6 +38,13 @@
   --hi-space-4: 16px;
   --hi-space-5: 24px;
   --hi-space-6: 40px;
+  --hi-target: 44px;
+  --hi-accent: 2px;
+  --hi-rail: 3px;
+  --hi-switch-inline: 52px;
+  --hi-switch-pill: 30px;
+  --hi-switch-knob: 22px;
+  --hi-switch-inset: 3px;
   --hi-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.45);
   --hi-shadow-panel: 0 24px 64px rgba(0, 0, 0, 0.42);
 }
@@ -35,24 +52,31 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 /* The colour field: two soft glows whose centres sit off-canvas, so the saturated
-   core never lands under the heading or tagline and text keeps its contrast. */
+   core never lands under the heading or tagline and text keeps its contrast. The
+   magenta glow's radii cap against the viewport, because a fixed 620px wash covers
+   more of the column the narrower it gets: the horizontal radius follows the column
+   below 564px and the vertical one below 1150px, so the wash tightens as the layout
+   narrows instead of drifting further behind the heading. */
 body {
   min-height: 100vh;
-  background: radial-gradient(620px 460px at 4% -14%, var(--hi-magenta), transparent 68%),
+  background: radial-gradient(min(620px, 110vw) min(460px, 40vw) at 4% -14%, var(--hi-magenta), transparent 68%),
               radial-gradient(720px 520px at 98% 112%, var(--hi-cyan), transparent 70%),
               var(--hi-bg);
   color: var(--hi-text);
-  font-family: ui-sans-system, -apple-system, Segoe UI, Inter, sans-serif;
+  font-family: system-ui, -apple-system, Segoe UI, Inter, sans-serif;
   line-height: 1.5;
   padding: var(--hi-space-5);
 }
 
+/* The column fills the viewport box the body's padding leaves, so the result panel
+   below can absorb the remainder and sit in the lower half of the screen. */
 .stage {
   display: flex;
   flex-direction: column;
   gap: var(--hi-space-5);
-  width: 100%;
-  max-width: 880px;
+  inline-size: 100%;
+  max-inline-size: 880px;
+  min-block-size: calc(100vh - 2 * var(--hi-space-5));
   margin-inline: auto;
   padding-block: var(--hi-space-6);
 }
@@ -82,7 +106,7 @@ body {
 }
 
 .tagline {
-  max-width: 60ch;
+  max-inline-size: 60ch;
   color: var(--hi-muted);
   font-size: 17px;
 }
@@ -99,7 +123,6 @@ body {
 }
 
 .chip {
-  background-color: var(--hi-violet);
   color: var(--hi-ink);
   font: inherit;
   font-weight: 600;
@@ -126,8 +149,13 @@ body {
   background-color: var(--hi-amber);
 }
 
+/* The panel grows into whatever the column leaves, so it occupies the lower half of
+   the screen instead of ending at its own content height. flex-basis 0 is safe: the
+   automatic minimum size of a column flex item keeps it at least as tall as its
+   content, and the page scrolls rather than clipping when that content is taller. */
 .result {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--hi-space-3);
@@ -163,8 +191,11 @@ body {
 }
 
 .reset {
-  display: inline-block;
-  color: var(--hi-focus);
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--hi-target);
+  min-block-size: var(--hi-target);
+  color: var(--hi-cyan);
   font-size: 14px;
   text-decoration: underline;
   transition: transform 160ms ease-out, box-shadow 160ms ease-out;
@@ -173,6 +204,10 @@ body {
 /* --------------------------------------------------------------------------
    Demo components — one group per fragment, in catalogue order. Every class
    emitted by app/templates/components/*.html is styled here, and nothing else.
+   Each fragment owns its rules outright, so no component shares a rule with
+   another: the grid's tiles and the split's panes (and their titles and body
+   lines) repeat the same declarations on purpose, because these are separate
+   components and a change to one must never restyle the other.
    -------------------------------------------------------------------------- */
 
 /* button.html */
@@ -185,6 +220,7 @@ body {
 .demo-btn {
   font: inherit;
   cursor: pointer;
+  min-block-size: var(--hi-target);
   padding: var(--hi-space-2) var(--hi-space-4);
   border: 1px solid transparent;
   border-radius: var(--hi-radius-sm);
@@ -203,43 +239,55 @@ body {
   color: var(--hi-text);
 }
 
-/* toggle.html — the native checkbox is the switch: appearance: none keeps it
-   focusable while the knob and track are drawn here, so the decorative
-   aria-hidden track span stays unpainted. */
+/* toggle.html — the native checkbox is the switch. Its box is the --hi-target hit
+   area and the drawn pill is painted by ::before inside that box, so the control
+   meets the touch-target size without enlarging the switch itself. appearance: none
+   keeps the input focusable while the pill and knob are drawn here, so the
+   decorative aria-hidden track span stays unpainted. */
 .demo-switch__input {
   appearance: none;
-  -webkit-appearance: none;
   position: relative;
   display: inline-block;
   vertical-align: middle;
-  inline-size: 52px;
-  block-size: 30px;
+  inline-size: var(--hi-switch-inline);
+  block-size: var(--hi-target);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.demo-switch__input::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc((var(--hi-target) - var(--hi-switch-pill)) / 2);
+  block-size: var(--hi-switch-pill);
   border: 1px solid var(--hi-border);
   border-radius: var(--hi-radius-sm);
   background-color: var(--hi-surface-2);
-  cursor: pointer;
   transition: background-color 160ms ease-out, border-color 160ms ease-out;
 }
 
 .demo-switch__input::after {
   content: "";
   position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  inline-size: 22px;
-  block-size: 22px;
+  inset-block-start: calc((var(--hi-target) - var(--hi-switch-knob)) / 2);
+  inset-inline-start: calc(1px + var(--hi-switch-inset));
+  inline-size: var(--hi-switch-knob);
+  block-size: var(--hi-switch-knob);
   border-radius: 100%;
   background-color: var(--hi-text);
   transition: transform 160ms ease-out;
 }
 
-.demo-switch__input:checked {
+.demo-switch__input:checked::before {
   background-color: var(--hi-violet);
   border-color: var(--hi-violet);
 }
 
 .demo-switch__input:checked::after {
-  transform: translateX(22px);
+  transform: translateX(calc(var(--hi-switch-inline) - var(--hi-switch-knob) - 2 * (1px + var(--hi-switch-inset))));
 }
 
 .demo-switch__track {
@@ -276,11 +324,13 @@ body {
 }
 
 .demo-field__input {
-  width: 100%;
+  inline-size: 100%;
   font: inherit;
+  min-block-size: var(--hi-target);
   color: var(--hi-text);
   background-color: var(--hi-surface-2);
   border: 1px solid var(--hi-border);
+  border-block-start: var(--hi-accent) solid var(--hi-violet);
   border-radius: var(--hi-radius-sm);
   padding: var(--hi-space-2) var(--hi-space-3);
 }
@@ -330,7 +380,7 @@ body {
   gap: var(--hi-space-2);
   background-color: var(--hi-surface-2);
   border: 1px solid var(--hi-line);
-  border-inline-start: 3px solid var(--hi-line);
+  border-inline-start: var(--hi-rail) solid var(--hi-line);
   border-radius: var(--hi-radius-sm);
   padding: var(--hi-space-3) var(--hi-space-4);
 }
@@ -362,7 +412,7 @@ body {
 }
 
 /* progress.html — the fragment announces its value with aria-valuenow, so the
-   fill width below is that same number (68) and must move with it. */
+   fill proportion below is that same number (68) and must move with it. */
 .demo-progress {
   display: block;
 }
@@ -375,7 +425,7 @@ body {
 }
 
 .demo-progress__fill {
-  width: 68%;
+  inline-size: 68%;
   block-size: var(--hi-space-3);
   background-image: linear-gradient(90deg, var(--hi-cyan), var(--hi-violet));
 }
@@ -397,7 +447,7 @@ body {
 .demo-grid__tile {
   background-color: var(--hi-surface-2);
   border: 1px solid var(--hi-line);
-  border-block-start: 2px solid var(--hi-cyan);
+  border-block-start: var(--hi-accent) solid var(--hi-cyan);
   border-radius: var(--hi-radius-sm);
   padding: var(--hi-space-4);
 }
@@ -424,7 +474,7 @@ body {
 .demo-split__pane {
   background-color: var(--hi-surface-2);
   border: 1px solid var(--hi-line);
-  border-block-start: 2px solid var(--hi-cyan);
+  border-block-start: var(--hi-accent) solid var(--hi-cyan);
   border-radius: var(--hi-radius-sm);
   padding: var(--hi-space-4);
 }
@@ -481,14 +531,12 @@ body {
 
 /* Interaction states: hover lifts with a shadow and a 1px translate rather than a
    colour change, so no state weakens the contrast the buttons were sized and
-   coloured for. Wrapping hover in a capability query keeps it off touch screens. */
-@media (hover: hover) {
-  .chip:hover,
-  .demo-btn:hover,
-  .reset:hover {
-    box-shadow: var(--hi-shadow-hover);
-    transform: translateY(-1px);
-  }
+   coloured for. */
+.chip:hover,
+.demo-btn:hover,
+.reset:hover {
+  box-shadow: var(--hi-shadow-hover);
+  transform: translateY(-1px);
 }
 
 .chip:active,
@@ -513,7 +561,7 @@ body {
   .chip,
   .demo-btn,
   .reset,
-  .demo-switch__input,
+  .demo-switch__input::before,
   .demo-switch__input::after {
     transition: none;
   }
@@ -525,6 +573,11 @@ body {
   .demo-btn:active,
   .reset:active {
     transform: none;
+  }
+
+  .demo-switch__input:checked::after {
+    transform: none;
+    inset-inline-start: calc(var(--hi-switch-inline) - 1px - var(--hi-switch-inset) - var(--hi-switch-knob));
   }
 }
 
